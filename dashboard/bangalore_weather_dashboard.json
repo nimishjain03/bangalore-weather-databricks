@@ -1,0 +1,1227 @@
+{
+  "datasets": [
+    {
+      "name": "ds_latest",
+      "displayName": "Latest conditions",
+      "queryLines": [
+        "SELECT location_name, area, latitude, longitude,\n",
+        "       from_utc_timestamp(observed_at, 'Asia/Kolkata') AS observed_at_ist,\n",
+        "       temperature_c, feels_like_c, humidity_pct, wind_speed_kmh, cloud_cover_pct,\n",
+        "       weather_description, us_aqi, pm2_5, pm10, aqi_category\n",
+        "FROM latest_conditions"
+      ]
+    },
+    {
+      "name": "ds_live",
+      "displayName": "Live observations (24h)",
+      "queryLines": [
+        "SELECT location_name, area, from_utc_timestamp(observed_at, 'Asia/Kolkata') AS observed_at_ist,\n",
+        "       temperature_c, humidity_pct, wind_speed_kmh\n",
+        "FROM live_observations ORDER BY observed_at"
+      ]
+    },
+    {
+      "name": "ds_hourly",
+      "displayName": "Hourly weather + forecast",
+      "queryLines": [
+        "SELECT location_name, area, from_utc_timestamp(hour, 'Asia/Kolkata') AS hour_ist,\n",
+        "       temperature_c, feels_like_c, humidity_pct, precipitation_probability_pct,\n",
+        "       uv_index, us_aqi, pm2_5,\n",
+        "       CASE WHEN is_forecast THEN 'Forecast' ELSE 'Actual' END AS data_type\n",
+        "FROM hourly_weather ORDER BY hour"
+      ]
+    },
+    {
+      "name": "ds_daily",
+      "displayName": "Daily summary",
+      "queryLines": [
+        "SELECT location_name, area, date, day_type, min_temp_c, max_temp_c, avg_temp_c,\n",
+        "       total_precipitation_mm, max_rain_chance_pct, avg_humidity_pct, max_wind_kmh,\n",
+        "       max_uv_index, avg_pm2_5, max_us_aqi, weather_description\n",
+        "FROM daily_summary ORDER BY date, location_name"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "live_weather",
+      "displayName": "Live Weather",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Bangalore Live Weather\n",
+                "\n",
+                "Current conditions, air quality and forecast for 16 Bangalore localities across five areas. ",
+                "Data comes from Open-Meteo and refreshes every 15 minutes (Bronze → Silver → Gold pipeline). ",
+                "All times are IST."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_area",
+            "queries": [
+              {
+                "name": "q_ds_latest",
+                "query": {
+                  "datasetName": "ds_latest",
+                  "fields": [
+                    {
+                      "name": "area",
+                      "expression": "`area`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_ds_live",
+                "query": {
+                  "datasetName": "ds_live",
+                  "fields": [
+                    {
+                      "name": "area",
+                      "expression": "`area`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_ds_hourly",
+                "query": {
+                  "datasetName": "ds_hourly",
+                  "fields": [
+                    {
+                      "name": "area",
+                      "expression": "`area`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_ds_daily",
+                "query": {
+                  "datasetName": "ds_daily",
+                  "fields": [
+                    {
+                      "name": "area",
+                      "expression": "`area`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "Area",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "area",
+                    "displayName": "Area",
+                    "queryName": "q_ds_latest"
+                  },
+                  {
+                    "fieldName": "area",
+                    "displayName": "Area",
+                    "queryName": "q_ds_live"
+                  },
+                  {
+                    "fieldName": "area",
+                    "displayName": "Area",
+                    "queryName": "q_ds_hourly"
+                  },
+                  {
+                    "fieldName": "area",
+                    "displayName": "Area",
+                    "queryName": "q_ds_daily"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_locality",
+            "queries": [
+              {
+                "name": "q_ds_latest",
+                "query": {
+                  "datasetName": "ds_latest",
+                  "fields": [
+                    {
+                      "name": "location_name",
+                      "expression": "`location_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_ds_live",
+                "query": {
+                  "datasetName": "ds_live",
+                  "fields": [
+                    {
+                      "name": "location_name",
+                      "expression": "`location_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_ds_hourly",
+                "query": {
+                  "datasetName": "ds_hourly",
+                  "fields": [
+                    {
+                      "name": "location_name",
+                      "expression": "`location_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_ds_daily",
+                "query": {
+                  "datasetName": "ds_daily",
+                  "fields": [
+                    {
+                      "name": "location_name",
+                      "expression": "`location_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "Locality",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "location_name",
+                    "displayName": "Locality",
+                    "queryName": "q_ds_latest"
+                  },
+                  {
+                    "fieldName": "location_name",
+                    "displayName": "Locality",
+                    "queryName": "q_ds_live"
+                  },
+                  {
+                    "fieldName": "location_name",
+                    "displayName": "Locality",
+                    "queryName": "q_ds_hourly"
+                  },
+                  {
+                    "fieldName": "location_name",
+                    "displayName": "Locality",
+                    "queryName": "q_ds_daily"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_temp",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_latest",
+                  "fields": [
+                    {
+                      "name": "avg(temperature_c)",
+                      "expression": "AVG(`temperature_c`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Temperature",
+                "showTitle": true,
+                "description": "Average of the latest reading across selected localities",
+                "showDescription": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(temperature_c)",
+                  "displayName": "Temperature",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "formatTemplate": "{{ @formatted }} °C"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_feels",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_latest",
+                  "fields": [
+                    {
+                      "name": "avg(feels_like_c)",
+                      "expression": "AVG(`feels_like_c`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Feels like",
+                "showTitle": true,
+                "description": "Apparent temperature (heat + humidity + wind)",
+                "showDescription": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(feels_like_c)",
+                  "displayName": "Feels like",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "formatTemplate": "{{ @formatted }} °C"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_humidity",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_latest",
+                  "fields": [
+                    {
+                      "name": "avg(humidity_pct)",
+                      "expression": "AVG(`humidity_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Humidity",
+                "showTitle": true,
+                "description": "Relative humidity",
+                "showDescription": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(humidity_pct)",
+                  "displayName": "Humidity",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "formatTemplate": "{{ @formatted }} %"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_aqi",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_latest",
+                  "fields": [
+                    {
+                      "name": "avg(us_aqi)",
+                      "expression": "AVG(`us_aqi`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Air quality (US AQI)",
+                "showTitle": true,
+                "description": "0–50 Good · 51–100 Moderate · 101–150 Unhealthy for sensitive groups · 151+ Unhealthy",
+                "showDescription": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(us_aqi)",
+                  "displayName": "Air quality (US AQI)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "formatTemplate": "{{ @formatted }}"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "map_localities",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_latest",
+                  "fields": [
+                    {
+                      "name": "latitude",
+                      "expression": "`latitude`"
+                    },
+                    {
+                      "name": "longitude",
+                      "expression": "`longitude`"
+                    },
+                    {
+                      "name": "avg(temperature_c)",
+                      "expression": "AVG(`temperature_c`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "symbol-map",
+              "mark": {
+                "opacity": 0.85
+              },
+              "frame": {
+                "title": "Temperature by locality",
+                "showTitle": true,
+                "description": "Bubble colour = current temperature (blue cooler, orange warmer)",
+                "showDescription": true
+              },
+              "encodings": {
+                "coordinates": {
+                  "latitude": {
+                    "fieldName": "latitude"
+                  },
+                  "longitude": {
+                    "fieldName": "longitude"
+                  }
+                },
+                "color": {
+                  "fieldName": "avg(temperature_c)",
+                  "displayName": "Temperature °C",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "custom-sequential",
+                      "colors": {
+                        "start": "#56B4E9",
+                        "end": "#D55E00"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 5,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "table_latest",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_latest",
+                  "fields": [
+                    {
+                      "name": "location_name",
+                      "expression": "`location_name`"
+                    },
+                    {
+                      "name": "area",
+                      "expression": "`area`"
+                    },
+                    {
+                      "name": "weather_description",
+                      "expression": "`weather_description`"
+                    },
+                    {
+                      "name": "temperature_c",
+                      "expression": "`temperature_c`"
+                    },
+                    {
+                      "name": "feels_like_c",
+                      "expression": "`feels_like_c`"
+                    },
+                    {
+                      "name": "humidity_pct",
+                      "expression": "`humidity_pct`"
+                    },
+                    {
+                      "name": "wind_speed_kmh",
+                      "expression": "`wind_speed_kmh`"
+                    },
+                    {
+                      "name": "us_aqi",
+                      "expression": "`us_aqi`"
+                    },
+                    {
+                      "name": "aqi_category",
+                      "expression": "`aqi_category`"
+                    },
+                    {
+                      "name": "observed_at_ist",
+                      "expression": "`observed_at_ist`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "title": "Right now in each locality",
+                "showTitle": true
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "location_name",
+                    "displayName": "Locality"
+                  },
+                  {
+                    "fieldName": "area",
+                    "displayName": "Area"
+                  },
+                  {
+                    "fieldName": "weather_description",
+                    "displayName": "Conditions"
+                  },
+                  {
+                    "fieldName": "temperature_c",
+                    "displayName": "Temp °C"
+                  },
+                  {
+                    "fieldName": "feels_like_c",
+                    "displayName": "Feels like °C"
+                  },
+                  {
+                    "fieldName": "humidity_pct",
+                    "displayName": "Humidity %"
+                  },
+                  {
+                    "fieldName": "wind_speed_kmh",
+                    "displayName": "Wind km/h"
+                  },
+                  {
+                    "fieldName": "us_aqi",
+                    "displayName": "AQI",
+                    "style": {
+                      "type": "basic",
+                      "rules": [
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "100"
+                            },
+                            "operator": ">"
+                          },
+                          "backgroundColor": {
+                            "hex": "#FF7E5C"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "fieldName": "aqi_category",
+                    "displayName": "Air quality"
+                  },
+                  {
+                    "fieldName": "observed_at_ist",
+                    "displayName": "Observed (IST)"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 5,
+            "width": 7,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "line_hourly_temp",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_hourly",
+                  "fields": [
+                    {
+                      "name": "hour_ist",
+                      "expression": "`hour_ist`"
+                    },
+                    {
+                      "name": "area",
+                      "expression": "`area`"
+                    },
+                    {
+                      "name": "avg(temperature_c)",
+                      "expression": "AVG(`temperature_c`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Hourly temperature by area: actuals and 2-day forecast",
+                "showTitle": true,
+                "description": "Average of the localities in each area; hours after now are forecasts",
+                "showDescription": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "hour_ist",
+                  "displayName": "Hour (IST)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(temperature_c)",
+                  "displayName": "Temperature °C",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "area",
+                  "displayName": "Area",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Central",
+                        "color": "#CC79A7"
+                      },
+                      {
+                        "value": "North",
+                        "color": "#0072B2"
+                      },
+                      {
+                        "value": "South",
+                        "color": "#009E73"
+                      },
+                      {
+                        "value": "East",
+                        "color": "#E69F00"
+                      },
+                      {
+                        "value": "West",
+                        "color": "#D55E00"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_locality_temp",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_latest",
+                  "fields": [
+                    {
+                      "name": "location_name",
+                      "expression": "`location_name`"
+                    },
+                    {
+                      "name": "area",
+                      "expression": "`area`"
+                    },
+                    {
+                      "name": "avg(temperature_c)",
+                      "expression": "AVG(`temperature_c`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Temperature now, by locality",
+                "showTitle": true,
+                "description": "Coloured by area",
+                "showDescription": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "avg(temperature_c)",
+                  "displayName": "Temperature °C",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "location_name",
+                  "displayName": "Locality",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "area",
+                  "displayName": "Area",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Central",
+                        "color": "#CC79A7"
+                      },
+                      {
+                        "value": "North",
+                        "color": "#0072B2"
+                      },
+                      {
+                        "value": "South",
+                        "color": "#009E73"
+                      },
+                      {
+                        "value": "East",
+                        "color": "#E69F00"
+                      },
+                      {
+                        "value": "West",
+                        "color": "#D55E00"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 14,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "line_live",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_live",
+                  "fields": [
+                    {
+                      "name": "observed_at_ist",
+                      "expression": "`observed_at_ist`"
+                    },
+                    {
+                      "name": "area",
+                      "expression": "`area`"
+                    },
+                    {
+                      "name": "avg(temperature_c)",
+                      "expression": "AVG(`temperature_c`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Live temperature by area: last 24 hours",
+                "showTitle": true,
+                "description": "15-minute readings, averaged per area",
+                "showDescription": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "observed_at_ist",
+                  "displayName": "Time (IST)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(temperature_c)",
+                  "displayName": "Temperature °C",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "area",
+                  "displayName": "Area",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Central",
+                        "color": "#CC79A7"
+                      },
+                      {
+                        "value": "North",
+                        "color": "#0072B2"
+                      },
+                      {
+                        "value": "South",
+                        "color": "#009E73"
+                      },
+                      {
+                        "value": "East",
+                        "color": "#E69F00"
+                      },
+                      {
+                        "value": "West",
+                        "color": "#D55E00"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "line_aqi",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_hourly",
+                  "fields": [
+                    {
+                      "name": "hour_ist",
+                      "expression": "`hour_ist`"
+                    },
+                    {
+                      "name": "avg(us_aqi)",
+                      "expression": "AVG(`us_aqi`)"
+                    },
+                    {
+                      "name": "avg(pm2_5)",
+                      "expression": "AVG(`pm2_5`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Air quality: hourly (average of selected localities)",
+                "showTitle": true,
+                "description": "US AQI and PM2.5 (µg/m³)",
+                "showDescription": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "hour_ist",
+                  "displayName": "Hour (IST)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "avg(us_aqi)",
+                      "displayName": "US AQI"
+                    },
+                    {
+                      "fieldName": "avg(pm2_5)",
+                      "displayName": "PM2.5"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 20,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_daily_range",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_daily",
+                  "fields": [
+                    {
+                      "name": "date",
+                      "expression": "`date`"
+                    },
+                    {
+                      "name": "avg(min_temp_c)",
+                      "expression": "AVG(`min_temp_c`)"
+                    },
+                    {
+                      "name": "avg(max_temp_c)",
+                      "expression": "AVG(`max_temp_c`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "mark": {
+                "layout": "group"
+              },
+              "frame": {
+                "title": "Daily low and high (°C)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "date",
+                  "displayName": "Date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "avg(min_temp_c)",
+                      "displayName": "Low °C"
+                    },
+                    {
+                      "fieldName": "avg(max_temp_c)",
+                      "displayName": "High °C"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 26,
+            "width": 4,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "table_daily",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_daily",
+                  "fields": [
+                    {
+                      "name": "date",
+                      "expression": "`date`"
+                    },
+                    {
+                      "name": "day_type",
+                      "expression": "`day_type`"
+                    },
+                    {
+                      "name": "location_name",
+                      "expression": "`location_name`"
+                    },
+                    {
+                      "name": "weather_description",
+                      "expression": "`weather_description`"
+                    },
+                    {
+                      "name": "min_temp_c",
+                      "expression": "`min_temp_c`"
+                    },
+                    {
+                      "name": "max_temp_c",
+                      "expression": "`max_temp_c`"
+                    },
+                    {
+                      "name": "max_rain_chance_pct",
+                      "expression": "`max_rain_chance_pct`"
+                    },
+                    {
+                      "name": "total_precipitation_mm",
+                      "expression": "`total_precipitation_mm`"
+                    },
+                    {
+                      "name": "max_uv_index",
+                      "expression": "`max_uv_index`"
+                    },
+                    {
+                      "name": "max_us_aqi",
+                      "expression": "`max_us_aqi`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "title": "Daily summary by locality",
+                "showTitle": true
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "date",
+                    "displayName": "Date"
+                  },
+                  {
+                    "fieldName": "day_type",
+                    "displayName": "Day"
+                  },
+                  {
+                    "fieldName": "location_name",
+                    "displayName": "Locality"
+                  },
+                  {
+                    "fieldName": "weather_description",
+                    "displayName": "Conditions"
+                  },
+                  {
+                    "fieldName": "min_temp_c",
+                    "displayName": "Low °C"
+                  },
+                  {
+                    "fieldName": "max_temp_c",
+                    "displayName": "High °C"
+                  },
+                  {
+                    "fieldName": "max_rain_chance_pct",
+                    "displayName": "Rain chance %"
+                  },
+                  {
+                    "fieldName": "total_precipitation_mm",
+                    "displayName": "Rain mm"
+                  },
+                  {
+                    "fieldName": "max_uv_index",
+                    "displayName": "Max UV"
+                  },
+                  {
+                    "fieldName": "max_us_aqi",
+                    "displayName": "Max AQI"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 26,
+            "width": 8,
+            "height": 8
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F5F8FB",
+        "dark": "#1F272D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#11171C",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#0072B2",
+        "#E69F00",
+        "#009E73",
+        "#CC79A7",
+        "#D55E00",
+        "#56B4E9",
+        "#F0E442"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "widgetCornerRadius": 10
+    }
+  }
+}

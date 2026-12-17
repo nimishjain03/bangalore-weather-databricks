@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.databrickscfg
+.env
+.DS_Store
