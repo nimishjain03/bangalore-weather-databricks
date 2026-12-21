@@ -1,0 +1,76 @@
+# Local mini version of the target platform:
+#   MinIO (object storage)  +  Iceberg REST catalog  +  Spark 3.5 with Iceberg and Jupyter
+# Start:  docker compose up -d --build      (first build compiles MinIO from source: several minutes,
+#                                            and downloads ~300 MB of S3 connector jars)
+# Jupyter: http://localhost:8888   MinIO console: http://localhost:9001 (admin / password)
+#
+# LAB ONLY: hard-coded demo credentials, no TLS. Production uses secrets from Vault/K8s and TLS everywhere.
+
+x-aws-env: &aws-env
+  AWS_ACCESS_KEY_ID: admin
+  AWS_SECRET_ACCESS_KEY: password
+  AWS_REGION: us-east-1
+
+services:
+  minio:
+    build: ./minio
+    image: lab-minio:local
+    container_name: minio
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: password
+    ports: ["9000:9000", "9001:9001"]
+    volumes: ["minio-data:/data"]
+    networks: [lake]
+
+  # one-shot: create the buckets, then exit
+  mc:
+    image: lab-minio:local
+    depends_on: [minio]
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 admin password; do echo waiting for minio; sleep 2; done;
+      mc mb --ignore-existing local/warehouse local/landing;
+      mc version enable local/warehouse;
+      echo buckets ready"
+    networks: [lake]
+
+  rest:
+    # Pin the catalog server to the same Iceberg version as the Spark client (1.8.1). A newer server
+    # rejects metadata-table requests from this client ("Suspicious Path Character"): version skew bites.
+    image: apache/iceberg-rest-fixture:1.8.1
+    container_name: iceberg-rest
+    environment:
+      <<: *aws-env
+      CATALOG_WAREHOUSE: s3://warehouse/
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: http://minio:9000
+      CATALOG_S3_PATH__STYLE__ACCESS: "true"
+    ports: ["8181:8181"]
+    depends_on: [minio]
+    networks: [lake]
+
+  spark:
+    build: ./spark                     # tabulario/spark-iceberg:3.5.5_1.8.1 + hadoop-aws (S3A connector)
+    image: lab-spark:local             # Spark 3.5.5 + Iceberg 1.8.1 + Jupyter
+    container_name: spark-iceberg
+    environment:
+      <<: *aws-env
+      LAKE_MODE: rest
+      ICEBERG_REST_URI: http://rest:8181
+      ICEBERG_WAREHOUSE: s3://warehouse/
+      S3_ENDPOINT: http://minio:9000
+      PROTECTION_PROVIDER: mock
+      LEGACY_PATH: s3a://landing/legacy_hive_export/payments
+    ports: ["8888:8888", "4040:4040"]
+    volumes:
+      - ./jobs:/home/iceberg/jobs
+      - ./notebooks:/home/iceberg/notebooks/lab
+    depends_on: [rest, minio]
+    networks: [lake]
+
+volumes:
+  minio-data:
+
+networks:
+  lake:

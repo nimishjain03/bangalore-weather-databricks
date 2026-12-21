@@ -10,6 +10,9 @@ Open-Meteo APIs ──► BRONZE ──────────► SILVER ──
  no API key)        append-only         (incremental MERGE)
 ```
 
+> **Also in this repo:** [`interview-prep/`](interview-prep/README.md): study guide, interview Q&A and a runnable
+> lab (MinIO + Iceberg + Spark + Airflow + tokenization) for a Hadoop-to-open-lakehouse migration role.
+
 ## What's in this repository
 
 | Path | What it is |

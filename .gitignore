@@ -3,3 +3,11 @@ __pycache__/
 .databrickscfg
 .env
 .DS_Store
+
+# interview-prep lab: build artifacts
+interview-prep/lab/jobs/common.zip
+interview-prep/lab/notebooks/iceberg_walkthrough.py
+interview-prep/lab/landing/
+spark-warehouse/
+metastore_db/
+derby.log
