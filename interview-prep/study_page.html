@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lakehouse interview prep</title>
+<meta name="claude:search" content="A study page for a data engineering interview on migrating Hadoop to an open-source lakehouse built with PySpark, MinIO, Apache Iceberg, Apache Airflow and Protegrity tokenization. It has a tappable pipeline diagram, plain explanations of each tool, about seventy interview questions with model answers, a flashcard drill, a four-minute project walkthrough script and a ten-day study plan with checkboxes. Clean aluminium-grey layout with orange highlights; works like a revision guide or flashcard deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#ffffff,#1d1f22);--ink:light-dark(#0b0b0c,#ecedef);--mute:light-dark(#55585e,#a3a7ae);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--acc-ink:light-dark(#c23c00,#ff7a3d);--soft:light-dark(#fff1ea,#2a1a12);--code:light-dark(#f4f5f6,#101113)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.05;font-weight:600;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.6vw,38px);line-height:1.08;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
+h3{font-size:19px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:17px;color:var(--mute);max-width:62ch}
+a{color:var(--acc-ink)}
+code{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0;font:14px/1.5 "Geist Mono",ui-monospace,monospace}
+pre code{font-size:inherit;overflow-wrap:normal}
+.scroll{overflow-x:auto}
+nav.links{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav.links .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px)}
+nav.links a{flex:none;color:inherit;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;font-size:15px}
+nav.links a:hover,nav.links a:focus-visible{background:var(--acc);color:#fff;outline:none}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+
+/* hero: the platform scale */
+.hero{background:var(--bg)}
+.readout{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:22px 0 18px;min-height:190px}
+.readout .tag{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600;margin-bottom:8px}
+.readout ul{margin:6px 0 0;padding-left:20px}
+.readout li{margin:3px 0}
+.track{position:relative;padding:8px 0 4px}
+.rail{display:grid;grid-template-columns:repeat(6,minmax(118px,1fr));gap:0;position:relative;min-width:720px}
+.rail::before{content:"";position:absolute;left:4%;right:4%;top:31px;height:4px;background:var(--ink);border-radius:2px}
+.stop{position:relative;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0 4px 6px;text-align:center;min-height:44px}
+.stop .dot{display:block;width:26px;height:26px;margin:20px auto 10px;border-radius:50%;background:var(--bg);border:4px solid var(--ink);position:relative;z-index:1;transition:transform .15s}
+.stop b{display:block;font-size:16px}
+.stop small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.stop[aria-pressed=true] .dot{background:var(--acc);border-color:var(--acc);transform:scale(1.25)}
+.stop[aria-pressed=true] b{color:var(--acc-ink)}
+.stop:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+.under{display:grid;grid-template-columns:repeat(6,minmax(118px,1fr));min-width:720px;margin-top:10px;gap:6px 0}
+.span{border-radius:7px;padding:5px 10px;font-size:13px;font-weight:600;text-align:center;margin:0 4px}
+.s-air{grid-column:1/7;background:var(--ink);color:var(--bg)}
+.s-spark{grid-column:2/6;background:var(--acc);color:#fff}
+.s-ice{grid-column:3/6;background:light-dark(#cfd2d7,#2c2f34)}
+.s-minio{grid-column:2/6;background:light-dark(#bfc3c9,#363a40)}
+.s-pty{grid-column:3/4;background:var(--soft);color:var(--acc-ink);border:1px solid var(--acc)}
+.hint{font-size:14px;color:var(--mute);margin-top:8px}
+
+/* stat strip */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:6px}
+.fact{border-top:3px solid var(--ink);padding-top:10px}
+.fact strong{display:block;font-size:30px;line-height:1.1;font-weight:600}
+.fact span{color:var(--mute);font-size:15px}
+
+/* tools */
+.inv{background:var(--ink);color:var(--bg)}
+.inv .muted,.inv .lede{color:light-dark(#b8bbc1,#55585e)}
+.inv pre{background:light-dark(#1b1c1f,#f4f5f6);color:light-dark(#ecedef,#0b0b0c);border-color:light-dark(#2e3034,#c9cbcf)}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 36px;margin-top:22px}
+.tool h3{font-size:22px;display:flex;gap:10px;align-items:baseline}
+.tool h3 em{font-style:normal;font-size:14px;font-weight:500;color:var(--acc)}
+.tool ul{padding-left:20px;margin:6px 0 10px}
+.tool li{margin:4px 0}
+.inv table{border-color:light-dark(#2e3034,#c9cbcf)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.inv th,.inv td{border-bottom-color:light-dark(#2e3034,#c9cbcf)}
+.tree{display:grid;gap:6px;margin:10px 0 4px}
+.tree div{padding:8px 12px;border-radius:8px;background:light-dark(#1f2124,#dcdee2);font-size:14px}
+.tree div:nth-child(1){margin-left:0}.tree div:nth-child(2){margin-left:6%}.tree div:nth-child(3){margin-left:12%}.tree div:nth-child(4){margin-left:18%}.tree div:nth-child(5){margin-left:24%;background:var(--acc);color:#fff}
+.tree b{font-weight:600}
+
+/* questions */
+.qbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 10px}
+.qbar input[type=search]{flex:1 1 260px;font:inherit;font-size:16px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.qbar input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;font-weight:500;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prog{display:flex;align-items:center;gap:12px;margin:8px 0 16px;font-size:15px}
+.prog .bar{flex:1;height:10px;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.sec{margin:26px 0 8px;font-size:15px;font-weight:600;color:var(--mute)}
+details.q{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0}
+details.q summary{cursor:pointer;list-style:none;padding:13px 16px;display:flex;gap:10px;align-items:flex-start;min-height:44px;font-weight:500}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary .n{flex:none;font:500 13px/1.9 "Geist Mono",monospace;color:var(--mute);min-width:2.6em}
+details.q summary .t{flex:1}
+details.q summary .st{flex:none;color:var(--acc);font-size:13px;font-weight:600;line-height:1.9}
+details.q.known summary .t{color:var(--mute)}
+details.q.known summary .n::after{content:" ✓";color:var(--acc-ink)}
+details.q .a{padding:0 16px 14px 16px;border-top:1px solid var(--line);padding-top:12px}
+details.q .a p{max-width:75ch}
+details.q .a pre{margin:8px 0}
+.lab{font-size:14px;color:var(--acc-ink);font-weight:500}
+.got{display:inline-flex;align-items:center;gap:8px;margin-top:6px;font-size:15px;cursor:pointer;min-height:44px}
+.got input{width:20px;height:20px;accent-color:var(--acc)}
+.copy{font:inherit;font-size:13px;padding:6px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;float:right;margin:0 0 6px 8px;min-height:32px}
+.empty{padding:20px;color:var(--mute)}
+
+/* flashcards */
+.fc{background:var(--acc);color:#fff}
+.card{background:#fff;color:#0b0b0c;border-radius:16px;padding:22px clamp(18px,3vw,34px);min-height:260px;margin-top:18px;box-shadow:0 18px 0 -8px rgba(0,0,0,.18)}
+.card .meta{font-size:14px;color:#6a6d73;margin-bottom:8px}
+.card .qq{font-size:clamp(20px,2.6vw,26px);line-height:1.25;font-weight:600;margin-bottom:14px}
+.card .ans{border-top:1px solid #dcdde0;padding-top:14px}
+.card .ans pre{background:#f4f5f6;border-color:#dcdde0;color:#0b0b0c}
+.fcb{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{font:inherit;font-weight:600;font-size:16px;padding:11px 18px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;min-height:46px}
+.btn.solid{background:#fff;color:#0b0b0c}
+.btn:focus-visible{outline:3px solid #0b0b0c;outline-offset:2px}
+.fc .lede{color:#fff;opacity:.92}
+
+/* walkthrough */
+.steps{display:grid;gap:0;margin-top:18px}
+.step{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.step .tm{font:500 14px/1.6 "Geist Mono",monospace;color:var(--acc-ink)}
+.step .tm b{display:block;font:600 17px/1.3 Geist,sans-serif;color:var(--ink)}
+.timebar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:14px 0 4px}
+.timebar i{display:block;height:100%;border-right:2px solid var(--bg)}
+.map{margin-top:22px}
+
+/* plan */
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:18px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;cursor:pointer}
+.day input{width:22px;height:22px;margin-top:2px;accent-color:var(--acc);grid-row:1/4}
+.day b{font-size:17px}
+.inv .day{background:light-dark(#1b1c1f,#ffffff);border-color:light-dark(#2e3034,#c9cbcf);color:inherit}
+.inv .day .muted{color:light-dark(#9a9ea5,#55585e)}
+.day.done{opacity:.55}
+.day.done b{text-decoration:line-through}
+.day span{font-size:15px}
+.top10{counter-reset:t;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:4px 36px;margin-top:16px;padding:0;list-style:none}
+.top10 li{counter-increment:t;padding:10px 0 10px 46px;position:relative;border-top:1px solid var(--line)}
+.top10 li::before{content:counter(t);position:absolute;left:0;top:8px;font-size:26px;font-weight:600;color:var(--acc-ink);line-height:1.1}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.step{grid-template-columns:1fr;gap:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav class="links" aria-label="Sections"><div class="scroll">
+<a href="#platform">Platform</a><a href="#tools">Tools</a><a href="#questions">Questions</a><a href="#drill">Flashcards</a><a href="#walkthrough">4-min script</a><a href="#plan">10-day plan</a><a href="#top10">Top 10</a>
+</div></nav>
+
+<section class="band hero" id="platform"><div class="wrap">
+<h1>Hadoop to open lakehouse: interview prep</h1>
+<p class="lede">Tech Mahindra × Standard Chartered. The bank is moving off Hadoop onto PySpark, MinIO, Apache Iceberg, Apache Airflow and Protegrity. Tap each stage to see what happens there and which tool does it.</p>
+
+<div class="readout" id="readout" aria-live="polite">
+<div data-k="src"><span class="tag">Source</span><h3>Core banking, cards, payments</h3><p>Daily extracts or change feeds from Oracle/DB2 systems. In the old world Sqoop copied them into HDFS and Hive.</p><ul><li>Each extract lands for one business date, with a <code>_SUCCESS</code> marker file when complete.</li><li>Data contains PII: card numbers, names, phone numbers, emails.</li></ul></div>
+<div data-k="land" hidden><span class="tag">Landing zone</span><h3>MinIO bucket <code>landing/</code></h3><p>Raw files arrive in S3-compatible object storage kept in the bank's own data centre.</p><ul><li>Airflow's <code>S3KeySensor</code> (reschedule mode) waits for <code>dt=YYYY-MM-DD/_SUCCESS</code>.</li><li>Spark reads it with the S3A connector (<code>s3a://</code>, path-style access).</li><li>Locked down, short retention, because PII is still in clear text here.</li></ul></div>
+<div data-k="bronze" hidden><span class="tag">Bronze</span><h3>Raw Iceberg table, PII tokenized on the way in</h3><p>Spark ingests the day's files, calls Protegrity (pandas UDF, batched) on PII columns, adds audit columns and writes to Iceberg.</p><ul><li><code>writeTo(t).overwritePartitions()</code> on the load-date partition, so re-runs replace the day, never duplicate it.</li><li>Audit columns: <code>_load_date</code>, <code>_source_file</code>, <code>_batch_id</code>, <code>_ingested_at</code>.</li><li>Clear-text PII never reaches shared storage.</li></ul></div>
+<div data-k="silver" hidden><span class="tag">Silver</span><h3>Clean, deduplicated, MERGEd</h3><p>Data-quality rules send bad rows to a rejects table with a reason; a window function keeps the latest version per key; <code>MERGE INTO</code> upserts into Iceberg.</p><ul><li>Hidden partitioning <code>days(txn_ts)</code>; merge-on-read for cheap daily MERGE.</li><li>"Update only if newer" handles late corrections; re-running is a no-op.</li><li>A <code>txn_ts</code> range in the MERGE condition lets Iceberg prune partitions.</li></ul></div>
+<div data-k="gold" hidden><span class="tag">Gold</span><h3>Business aggregates</h3><p>Daily spend per customer and merchant category. Deterministic tokens mean group-bys and joins still work without clear text.</p><ul><li>Recomputes run date plus a lookback day for late data, overwriting just those partitions.</li><li>Then reconciliation: counts, sums, key coverage, no duplicates, nothing lost. Any failure stops publishing.</li></ul></div>
+<div data-k="use" hidden><span class="tag">Consumers</span><h3>BI, Trino, regulators, data science</h3><p>Analysts query Iceberg tables through Trino/Starburst/Dremio or Spark. Only privileged roles can unprotect tokens, and every unprotect is audited.</p><ul><li>Weekly maintenance DAG: compaction, manifest rewrite, snapshot expiry, orphan cleanup.</li><li>Time travel, rollback and month-end tags for audit and incident recovery.</li></ul></div>
+</div>
+
+<div class="track scroll">
+<div class="rail" role="group" aria-label="Pipeline stages">
+<button class="stop" data-k="src" aria-pressed="true"><span class="dot"></span><b>Source</b><small>core banking extracts</small></button>
+<button class="stop" data-k="land" aria-pressed="false"><span class="dot"></span><b>Landing</b><small>raw files in MinIO</small></button>
+<button class="stop" data-k="bronze" aria-pressed="false"><span class="dot"></span><b>Bronze</b><small>raw + tokenized</small></button>
+<button class="stop" data-k="silver" aria-pressed="false"><span class="dot"></span><b>Silver</b><small>clean, MERGEd</small></button>
+<button class="stop" data-k="gold" aria-pressed="false"><span class="dot"></span><b>Gold</b><small>aggregates, reconciled</small></button>
+<button class="stop" data-k="use" aria-pressed="false"><span class="dot"></span><b>Consumers</b><small>BI, Trino, audit</small></button>
+</div>
+<div class="under" aria-hidden="true">
+<div class="span s-air">Apache Airflow: schedules, sensors, retries, alerts</div>
+<div class="span s-spark">PySpark: all the processing</div>
+<div class="span s-minio">MinIO: every file, data and metadata</div>
+<div class="span s-pty">Protegrity</div>
+<div class="span s-ice">Apache Iceberg tables</div>
+</div>
+</div>
+<p class="hint">On a phone, swipe the diagram sideways. Arrow keys move between stages.</p>
+
+<div class="facts" style="margin-top:28px">
+<div class="fact"><strong>3x → ~1.3x</strong><span>storage overhead: HDFS replication vs MinIO erasure coding (e.g. 12 data + 4 parity)</span></div>
+<div class="fact"><strong>1 atomic swap</strong><span>an Iceberg commit is a compare-and-swap of the catalog's metadata pointer; no file renames</span></div>
+<div class="fact"><strong>{{ ds }}</strong><span>every Airflow task runs for one business date, so retries and backfills are repeatable</span></div>
+<div class="fact"><strong>Same token</strong><span>deterministic tokenization: the same card number always gives the same token, so joins still work</span></div>
+</div>
+</div></section>
+
+<section class="band inv" id="tools"><div class="wrap">
+<h2>Each tool in plain words</h2>
+<p class="lede">What it is, how it works inside, and what a bank cares about. Learn the "why migrate" answer first: interviewers almost always open with it.</p>
+
+<div class="tools">
+<div class="tool">
+<h3>Why leave Hadoop <em>the opener</em></h3>
+<ul>
+<li><b>Storage and compute glued together:</b> more disk means buying CPU you don't need.</li>
+<li><b>3x replication</b> on HDFS; object storage erasure coding costs ~1.3–1.5x.</li>
+<li><b>Hive tables are just folders:</b> no real ACID, painful UPDATE/DELETE, unsafe concurrent writes, slow partition listing.</li>
+<li><b>Small files</b> overload the NameNode, which holds every file in memory.</li>
+<li><b>Cost and lock-in:</b> Cloudera licensing; CDH/HDP end of life. Oozie XML and MapReduce are dated.</li>
+</ul>
+<table class="stack"><thead><tr><th>Hadoop</th><th>Replaced by</th></tr></thead><tbody>
+<tr><td>HDFS</td><td>MinIO (S3 API)</td></tr>
+<tr><td>Hive tables + Metastore</td><td>Iceberg tables + catalog (REST or HMS)</td></tr>
+<tr><td>YARN, MapReduce, Spark 2</td><td>Spark 3 on Kubernetes</td></tr>
+<tr><td>Oozie</td><td>Airflow</td></tr>
+<tr><td>Impala</td><td>Trino / Starburst / Dremio</td></tr>
+<tr><td>Ranger + Kerberos</td><td>MinIO policies, catalog grants, Protegrity roles</td></tr>
+</tbody></table>
+</div>
+
+<div class="tool">
+<h3>PySpark <em>compute</em></h3>
+<p>Distributed engine: data is split into <b>partitions</b>; one <b>task</b> processes one partition on an <b>executor</b>. The <b>driver</b> plans, Catalyst optimizes, stages are split at <b>shuffles</b>.</p>
+<ul>
+<li><b>Lazy:</b> transformations build a plan; actions (<code>count</code>, <code>write</code>) run it.</li>
+<li><b>Narrow</b> (filter, withColumn) vs <b>wide</b> (groupBy, join): wide = shuffle = expensive.</li>
+<li><b>AQE</b> re-optimizes at runtime: merges small partitions, splits skew, switches to broadcast join.</li>
+<li><b>Skew:</b> one hot key, one slow task. Fix: AQE skew join, broadcast, salting.</li>
+<li><code>repartition</code> = full shuffle, up or down; <code>coalesce</code> = merge only, down.</li>
+<li>Executors: 4–5 cores each, 4–8 GB per core, ~10% memory overhead.</li>
+</ul>
+</div>
+
+<div class="tool">
+<h3>MinIO <em>storage</em></h3>
+<p>Self-hosted, S3-compatible object storage. Same API as Amazon S3, so Spark, Iceberg, Trino and Airflow use it unchanged, while data stays in the bank's data centre.</p>
+<ul>
+<li><b>Bucket + key</b>, no real folders; <b>rename is copy + delete</b>, not atomic (why Iceberg matters).</li>
+<li><b>Erasure coding</b> instead of replication; no NameNode bottleneck.</li>
+<li>Bank features: TLS, IAM-style policies, LDAP/OIDC, SSE with KMS keys, versioning, <b>object lock (WORM)</b>, lifecycle rules, site replication for DR, audit logs.</li>
+<li>Spark: S3A (<code>fs.s3a.endpoint</code>, <code>path.style.access=true</code>). Iceberg: <code>S3FileIO</code> (<code>s3.endpoint</code>, <code>s3.path-style-access</code>).</li>
+<li>HDFS → MinIO: <code>hadoop distcp hdfs://… s3a://…</code>, then verify.</li>
+<li>Licence note: AGPLv3; in 2025 MinIO cut back its free edition and stopped publishing free images. Banks usually run the commercial build.</li>
+</ul>
+</div>
+
+<div class="tool">
+<h3>Apache Iceberg <em>table format</em></h3>
+<p>A spec that turns Parquet files in MinIO into a real table: ACID, MERGE/UPDATE/DELETE, schema and partition evolution, time travel, safe concurrent writers. Not a database, not a file format.</p>
+<div class="tree" aria-label="Iceberg metadata tree">
+<div><b>Catalog</b>: "silver.txn → v12.metadata.json"</div>
+<div><b>metadata.json</b>: schema, partition spec, snapshots</div>
+<div><b>Manifest list</b>: one per snapshot</div>
+<div><b>Manifests</b>: data files + min/max stats</div>
+<div><b>Data files</b>: Parquet (+ delete files)</div>
+</div>
+<p class="small muted">Commit = write files → new metadata.json → atomic swap of the pointer. Readers keep their snapshot.</p>
+</div>
+
+<div class="tool">
+<h3>Iceberg features to name <em>table format</em></h3>
+<ul>
+<li><b>Hidden partitioning:</b> <code>PARTITIONED BY (days(ts), bucket(16, id))</code>; users filter on the real column.</li>
+<li><b>Partition evolution:</b> <code>ADD PARTITION FIELD</code>; old files keep their spec, no rewrite.</li>
+<li><b>Schema evolution:</b> columns tracked by ID, so add/rename/drop/widen are safe.</li>
+<li><b>COW vs MOR:</b> copy-on-write rewrites files (fast reads); merge-on-read writes delete files (fast writes, needs compaction).</li>
+<li><b>Time travel:</b> <code>VERSION AS OF</code>, <code>TIMESTAMP AS OF</code>; <b>rollback</b> with <code>rollback_to_snapshot</code>.</li>
+<li><b>Tags</b> (month-end audit), <b>branches</b> + Write-Audit-Publish.</li>
+<li><b>Maintenance:</b> <code>expire_snapshots</code>, <code>rewrite_data_files</code>, <code>rewrite_manifests</code>, <code>remove_orphan_files</code>.</li>
+<li><b>Hive → Iceberg:</b> <code>snapshot</code> (test), <code>migrate</code> (in place), <code>add_files</code> (register), CTAS (rewrite + tokenize).</li>
+</ul>
+</div>
+
+<div class="tool">
+<h3>Apache Airflow <em>orchestration</em></h3>
+<p>Workflows as Python. Scheduler decides what's ready, executor (Celery/Kubernetes) runs it, metadata DB keeps state. Airflow tells Spark when to run; it doesn't process data.</p>
+<ul>
+<li><b>DAG, task, operator, sensor</b> (<code>mode="reschedule"</code> frees the worker slot).</li>
+<li><b>Logical date</b> <code>{{ ds }}</code>: the date the run is <i>for</i>.</li>
+<li><b>Idempotency:</b> re-running a date gives the same result. The top design rule.</li>
+<li><code>catchup=False</code>, deliberate backfills; retries with backoff; <code>execution_timeout</code>; failure callbacks; <b>pools</b>; <code>max_active_runs</code>.</li>
+<li><b>XCom</b> for small values only; data moves through tables.</li>
+<li>Airflow 3 (Apr 2025): <code>airflow.sdk</code>, API server, DAG versioning, Assets replace Datasets.</li>
+</ul>
+</div>
+
+<div class="tool">
+<h3>Protegrity <em>data protection</em></h3>
+<p>Replaces sensitive values with <b>tokens</b> of the same format before data reaches the analytics platform. Only authorized roles can reverse them, and every reversal is audited.</p>
+<ul>
+<li><b>Data element:</b> a named rule, e.g. <code>DE_PAN</code> (tokenize, keep last 4). Code names the element, not the method.</li>
+<li><b>Policy</b> in the <b>ESA</b>: which roles can protect / unprotect / reprotect each element.</li>
+<li><b>Protectors</b> run where data is: Big Data Protector (Spark/Hive UDFs), Application Protector SDKs.</li>
+<li><b>Vaultless</b> (static token tables, no giant lookup DB), <b>format-preserving</b>, <b>deterministic</b>.</li>
+<li>In PySpark: wrap the protector in a <b>pandas UDF</b> (one bulk call per batch); tokenize at ingestion; Spark account can only protect.</li>
+</ul>
+</div>
+
+<div class="tool">
+<h3>Protect vs hide <em>know the difference</em></h3>
+<table class="stack"><thead><tr><th>Method</th><th>Reversible?</th><th>Format kept?</th><th>Joinable?</th></tr></thead><tbody>
+<tr><td>Tokenization</td><td>Yes, by policy</td><td>Yes</td><td>Yes (deterministic)</td></tr>
+<tr><td>Encryption</td><td>Yes, with key</td><td>No</td><td>Usually not</td></tr>
+<tr><td>Masking</td><td>Usually not</td><td>Partly (XXXX-1234)</td><td>No</td></tr>
+<tr><td>Hashing</td><td>No</td><td>No</td><td>Yes, same salt</td></tr>
+</tbody></table>
+<p class="small muted" style="margin-top:10px">Also know: BCBS 239 (risk-data accuracy and lineage), MAS TRM, PDPA, GDPR right to erasure.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="questions"><div class="wrap">
+<h2>Interview questions with model answers</h2>
+<p class="lede">Answers are written the way to say them: short, structured, one example. Tick "Got it" when you can answer without looking; your ticks stay in this browser.</p>
+
+<div class="qbar">
+<input type="search" id="qsearch" placeholder="Search questions and answers" aria-label="Search questions and answers">
+<div class="chips" id="chips" role="group" aria-label="Filter by topic">
+<button class="chip" data-f="all" aria-pressed="true">All</button>
+<button class="chip" data-f="A" aria-pressed="false">Migration</button>
+<button class="chip" data-f="B" aria-pressed="false">PySpark</button>
+<button class="chip" data-f="C" aria-pressed="false">Iceberg</button>
+<button class="chip" data-f="D" aria-pressed="false">MinIO</button>
+<button class="chip" data-f="E" aria-pressed="false">Airflow</button>
+<button class="chip" data-f="F" aria-pressed="false">Protegrity</button>
+<button class="chip" data-f="G" aria-pressed="false">Scenarios</button>
+<button class="chip" data-f="H" aria-pressed="false">Behavioural</button>
+<button class="chip" data-f="star" aria-pressed="false">Most asked</button>
+<button class="chip" data-f="todo" aria-pressed="false">Not yet got</button>
+</div>
+</div>
+<div class="prog"><span id="progtxt">0 of 0 got</span><div class="bar"><i id="progbar"></i></div></div>
+
+<div id="qlist">
+
+<h3 class="sec" data-sec="A">A. Project and migration</h3>
+
+<details class="q" data-s="A" data-star id="q-a1"><summary><span class="n">A1</span><span class="t">Why would a bank move from Hadoop to MinIO + Iceberg + Spark + Airflow?</span><span class="st">Most asked</span></summary><div class="a">
+<p>Four reasons. <b>Cost:</b> HDFS stores everything 3 times and ties storage to compute; MinIO uses erasure coding (~1.3–1.5x) and scales storage separately. <b>Capability:</b> Hive tables have no real ACID, so updates, deletes and concurrent writes are painful; Iceberg gives ACID, MERGE, time travel and schema evolution on object storage. <b>Lock-in and support:</b> CDH/HDP are end-of-life and licensing is expensive; this stack is open standards, so engines (Spark, Trino, Flink) can share the same tables. <b>Operations:</b> Spark on Kubernetes plus Airflow is easier to scale, deploy with CI/CD and monitor than YARN plus Oozie.</p></div></details>
+
+<details class="q" data-s="A" data-star id="q-a2"><summary><span class="n">A2</span><span class="t">Walk me through how you would migrate one Hive table.</span><span class="st">Most asked</span></summary><div class="a">
+<p>1. <b>Assess:</b> size, partitions, format, consumers, SLAs, PII columns. 2. <b>Create the Iceberg table</b> with the right partitioning (usually hidden partitioning on event date) and properties (format v2, compression, target file size). 3. <b>Historical load:</b> DistCp files to MinIO and register with <code>add_files</code>, or read the Hive table with Spark and write Iceberg (CTAS) when also tokenizing or repartitioning. 4. <b>Incremental loads:</b> rewrite the Oozie job as an Airflow DAG writing with MERGE. 5. <b>Parallel run and reconcile:</b> counts, sums, checksums per partition, into an audit table. 6. <b>Cutover:</b> switch consumers, freeze Hive read-only for a rollback window, then decommission.</p></div></details>
+
+<details class="q" data-s="A" data-star id="q-a3"><summary><span class="n">A3</span><span class="t">How do you prove the migrated data is correct?</span><span class="st">Most asked</span></summary><div class="a">
+<p>Reconciliation at several levels: row counts per partition; aggregates on numeric columns (sum of amount, min/max dates); key checks (no missing or duplicate primary keys); hash comparison (row hashes or hash totals); and business checks with users (same report numbers). Results go to an audit table, and a failed check stops the pipeline.</p>
+<p class="lab">In my lab, <code>04_reconcile.py</code> checks count, sum, key coverage, duplicates and "nothing silently lost", and fails the Airflow task on any mismatch.</p></div></details>
+
+<details class="q" data-s="A" id="q-a4"><summary><span class="n">A4</span><span class="t"><code>snapshot</code> vs <code>migrate</code> vs <code>add_files</code> vs CTAS?</span></summary><div class="a">
+<p><code>snapshot</code> creates an Iceberg table over the Hive table's files without touching the source: good for testing. <code>migrate</code> converts the Hive table in place. <code>add_files</code> registers existing Parquet files into an Iceberg table. CTAS reads and rewrites everything: slower, but lets you move storage, repartition, compact and tokenize in one go. For HDFS → MinIO with tokenization, CTAS is the usual choice.</p></div></details>
+
+<details class="q" data-s="A" id="q-a5"><summary><span class="n">A5</span><span class="t">How do you convert Oozie workflows to Airflow?</span></summary><div class="a">
+<p>Map each Oozie action to an operator (Spark action → <code>SparkSubmitOperator</code> or <code>KubernetesPodOperator</code>, Hive action → Spark SQL job, shell → <code>BashOperator</code>); coordinators → DAG schedule plus sensors; <code>${coord:...}</code> dates → templates like <code>{{ ds }}</code>. Then add what Oozie lacked: retries with backoff, timeouts, alert callbacks, pools. Convert in batches, run in parallel with Oozie, reconcile, then switch Oozie off.</p></div></details>
+
+<details class="q" data-s="A" id="q-a6"><summary><span class="n">A6</span><span class="t">How do you migrate Hive SQL / Impala SQL?</span></summary><div class="a">
+<p>Most HiveQL runs on Spark SQL unchanged. Watch for Hive UDFs (rewrite or register the jar), <code>INSERT OVERWRITE</code> with static partitions (use <code>overwritePartitions()</code> on Iceberg), implicit cast differences, date functions, <code>MSCK REPAIR</code> (not needed on Iceberg) and Impala-only syntax. Test by running both and comparing outputs.</p></div></details>
+
+<details class="q" data-s="A" id="q-a7"><summary><span class="n">A7</span><span class="t">What risks would you plan for?</span></summary><div class="a">
+<p>Data mismatch (reconciliation), performance regressions (small files, wrong partitioning: benchmark early), PII exposure during the move (tokenize before data lands in shared storage), downstream breakage (inventory consumers, parallel run), security model change (Ranger → MinIO policies + catalog grants + Protegrity roles), and a rollback plan for each cutover.</p></div></details>
+
+<h3 class="sec" data-sec="B">B. PySpark</h3>
+
+<details class="q" data-s="B" data-star id="q-b1"><summary><span class="n">B1</span><span class="t">Explain Spark architecture.</span><span class="st">Most asked</span></summary><div class="a">
+<p>The driver builds a logical plan, Catalyst optimizes it into a physical plan, the DAG scheduler splits it into stages at shuffle boundaries, and the task scheduler sends one task per partition to executors. Executors run tasks and cache data. A cluster manager (YARN, Kubernetes) hands out resources.</p></div></details>
+
+<details class="q" data-s="B" data-star id="q-b2"><summary><span class="n">B2</span><span class="t">Transformation vs action; what is lazy evaluation?</span><span class="st">Most asked</span></summary><div class="a">
+<p>Transformations (<code>select</code>, <code>filter</code>, <code>join</code>) return a new DataFrame and only extend the plan. Actions (<code>count</code>, <code>collect</code>, <code>write</code>, <code>show</code>) trigger execution. Laziness lets Spark optimize the whole plan, for example pushing a filter below a join or reading only the needed columns.</p></div></details>
+
+<details class="q" data-s="B" data-star id="q-b3"><summary><span class="n">B3</span><span class="t">Narrow vs wide transformations?</span><span class="st">Most asked</span></summary><div class="a">
+<p>Narrow: each output partition depends on one input partition (<code>filter</code>, <code>map</code>, <code>withColumn</code>), no network. Wide: needs data from many partitions (<code>groupBy</code>, <code>join</code>, <code>distinct</code>, <code>orderBy</code>), causes a shuffle and a new stage.</p></div></details>
+
+<details class="q" data-s="B" data-star id="q-b4"><summary><span class="n">B4</span><span class="t"><code>repartition</code> vs <code>coalesce</code>?</span><span class="st">Most asked</span></summary><div class="a">
+<p><code>repartition(n)</code> does a full shuffle, can increase or decrease partitions and gives even sizes; <code>repartition(col)</code> also clusters by key. <code>coalesce(n)</code> only reduces, merging partitions without a full shuffle: cheap but can be uneven. Use coalesce before writing to avoid many small files.</p></div></details>
+
+<details class="q" data-s="B" data-star id="q-b5"><summary><span class="n">B5</span><span class="t">How do you handle data skew?</span><span class="st">Most asked</span></summary><div class="a">
+<p>Confirm in the Spark UI first (one task far slower, much more shuffle read). Then: enable AQE skew join (<code>spark.sql.adaptive.skewJoin.enabled</code>), broadcast the small side, <b>salt</b> the hot key (random suffix 0..N on the big side, replicate the small side N times, join, aggregate), or handle hot keys separately and union.</p></div></details>
+
+<details class="q" data-s="B" data-star id="q-b6"><summary><span class="n">B6</span><span class="t">Broadcast join: when and how?</span><span class="st">Most asked</span></summary><div class="a">
+<p>When one side is small (default threshold 10 MB, <code>spark.sql.autoBroadcastJoinThreshold</code>, often raised to ~100 MB). Spark ships it to every executor so the big side doesn't shuffle. Force it with <code>F.broadcast(df)</code>. Broadcasting something large causes driver and executor out-of-memory errors.</p></div></details>
+
+<details class="q" data-s="B" id="q-b7"><summary><span class="n">B7</span><span class="t">What is AQE?</span></summary><div class="a">
+<p>Adaptive Query Execution re-optimizes at runtime using real shuffle statistics: coalesces small shuffle partitions, splits skewed partitions, and switches sort-merge join to broadcast join if a side turns out small. On by default since Spark 3.2.</p></div></details>
+
+<details class="q" data-s="B" id="q-b8"><summary><span class="n">B8</span><span class="t"><code>cache</code> vs <code>persist</code>?</span></summary><div class="a">
+<p><code>cache()</code> is <code>persist(MEMORY_AND_DISK)</code> for DataFrames; <code>persist</code> lets you choose the storage level. Cache only what you reuse several times and <code>unpersist()</code> afterwards.</p>
+<p class="lab">In the lab's silver job, the DQ-checked DataFrame is cached because it feeds both the rejects and the good rows.</p></div></details>
+
+<details class="q" data-s="B" id="q-b9"><summary><span class="n">B9</span><span class="t">Your job fails with executor OOM. What do you check?</span></summary><div class="a">
+<p>Spark UI: which stage, skew, spill. Fixes: more shuffle partitions (smaller each), fix skew, avoid <code>collect()</code> and huge broadcasts, raise <code>spark.executor.memoryOverhead</code> (especially with Python UDFs/Arrow), fewer cores per executor, don't cache big DataFrames.</p></div></details>
+
+<details class="q" data-s="B" id="q-b10"><summary><span class="n">B10</span><span class="t">Why are Python UDFs slow and what do you do?</span></summary><div class="a">
+<p>Each row is serialized from the JVM to a Python worker and back. Prefer built-in functions. If Python is needed, use a <b>pandas UDF</b>, vectorized with Arrow and processing whole batches.</p>
+<p class="lab">The lab's tokenization is a pandas UDF, so the protector is called once per batch instead of once per row.</p></div></details>
+
+<details class="q" data-s="B" id="q-b11"><summary><span class="n">B11</span><span class="t">How do you ship your own Python modules to executors?</span></summary><div class="a">
+<p><code>spark-submit --py-files common.zip</code> (or <code>sc.addPyFile</code>), or bake them into the Docker image. Otherwise UDFs fail on executors with <code>ModuleNotFoundError</code> even though the driver imports fine.</p>
+<p class="lab">I hit exactly this in the lab notebook.</p></div></details>
+
+<details class="q" data-s="B" data-star id="q-b12"><summary><span class="n">B12</span><span class="t">Coding: keep the latest record per key.</span><span class="st">Most asked</span></summary><div class="a">
+<button class="copy">Copy</button>
+<pre><code>from pyspark.sql import Window, functions as F
+w = Window.partitionBy("txn_id").orderBy(F.col("updated_at").desc())
+latest = df.withColumn("rn", F.row_number().over(w)).where("rn = 1").drop("rn")</code></pre>
+<p>Why <code>row_number</code> and not <code>rank</code>: rank gives ties the same number, so you could keep two rows.</p></div></details>
+
+<details class="q" data-s="B" id="q-b13"><summary><span class="n">B13</span><span class="t">Coding: top 3 merchants by spend per customer.</span></summary><div class="a">
+<button class="copy">Copy</button>
+<pre><code>w = Window.partitionBy("customer_id").orderBy(F.desc("spend"))
+(df.groupBy("customer_id", "merchant").agg(F.sum("amount").alias("spend"))
+   .withColumn("r", F.dense_rank().over(w)).where("r &lt;= 3"))</code></pre></div></details>
+
+<details class="q" data-s="B" id="q-b14"><summary><span class="n">B14</span><span class="t">Coding: running balance per account.</span></summary><div class="a">
+<button class="copy">Copy</button>
+<pre><code>w = (Window.partitionBy("account_id").orderBy("txn_ts")
+     .rowsBetween(Window.unboundedPreceding, Window.currentRow))
+df.withColumn("running_balance", F.sum("amount").over(w))</code></pre></div></details>
+
+<details class="q" data-s="B" id="q-b15"><summary><span class="n">B15</span><span class="t">Coding: find duplicates, and rows in A missing from B.</span></summary><div class="a">
+<button class="copy">Copy</button>
+<pre><code>df.groupBy("txn_id").count().where("count &gt; 1")
+a.join(b, "txn_id", "left_anti")   # in A, missing from B: reconciliation</code></pre></div></details>
+
+<details class="q" data-s="B" id="q-b16"><summary><span class="n">B16</span><span class="t">Coding: SCD Type 2 with MERGE.</span></summary><div class="a">
+<button class="copy">Copy</button>
+<pre><code>-- 1) close the current row when attributes changed; insert brand-new keys
+MERGE INTO silver.dim_customer t
+USING staged s ON t.customer_id = s.customer_id AND t.is_current = true
+WHEN MATCHED AND t.row_hash &lt;&gt; s.row_hash
+  THEN UPDATE SET is_current = false, valid_to = s.effective_ts
+WHEN NOT MATCHED THEN INSERT (customer_id, segment, row_hash, valid_from, valid_to, is_current)
+  VALUES (s.customer_id, s.segment, s.row_hash, s.effective_ts, NULL, true);
+
+-- 2) insert the new version for keys whose row was just closed
+INSERT INTO silver.dim_customer
+SELECT s.customer_id, s.segment, s.row_hash, s.effective_ts, NULL, true
+FROM staged s JOIN silver.dim_customer t
+  ON t.customer_id = s.customer_id AND t.valid_to = s.effective_ts AND t.is_current = false;</code></pre>
+<p>One-statement trick: union the staged rows with a NULL-key copy of changed rows, so one MERGE both closes and inserts.</p></div></details>
+
+<details class="q" data-s="B" id="q-b17"><summary><span class="n">B17</span><span class="t">What Spark config would you set for a production job?</span></summary><div class="a">
+<p>Executors with 4–5 cores, 4–8 GB per core plus ~10% overhead; dynamic allocation with a max; <code>spark.sql.shuffle.partitions</code> sized so each is ~128–200 MB; AQE on; cluster deploy mode.</p>
+<button class="copy">Copy</button>
+<pre><code>spark-submit --master k8s://https://k8s-api:6443 --deploy-mode cluster \
+  --conf spark.executor.cores=4 --conf spark.executor.memory=16g \
+  --conf spark.dynamicAllocation.enabled=true \
+  --conf spark.sql.adaptive.enabled=true --conf spark.sql.shuffle.partitions=400 \
+  --py-files jobs.zip jobs/silver_merge.py --run-date 2026-12-20</code></pre></div></details>
+
+<details class="q" data-s="B" id="q-b18"><summary><span class="n">B18</span><span class="t">Client vs cluster deploy mode?</span></summary><div class="a">
+<p>Client: the driver runs where you submit (edge node or Airflow worker); logs are local, and if that machine dies the job dies. Cluster: the driver runs inside the cluster. Production schedulers use cluster mode.</p></div></details>
+
+<h3 class="sec" data-sec="C">C. Apache Iceberg</h3>
+
+<details class="q" data-s="C" data-star id="q-c1"><summary><span class="n">C1</span><span class="t">What is Iceberg? Is it a database?</span><span class="st">Most asked</span></summary><div class="a">
+<p>A table format: a specification for tracking a table's files, schema, partitioning and snapshots in metadata files on object storage. Not a database and not a file format; data stays Parquet. Engines (Spark, Trino, Flink) implement the spec.</p></div></details>
+
+<details class="q" data-s="C" data-star id="q-c2"><summary><span class="n">C2</span><span class="t">Explain Iceberg's metadata architecture.</span><span class="st">Most asked</span></summary><div class="a">
+<p>Draw it: catalog → current <code>metadata.json</code> → manifest list (one per snapshot) → manifest files (data files with column stats) → data files. A commit writes new files, then atomically swaps the catalog pointer to the new metadata.json. Readers use the snapshot they started with.</p></div></details>
+
+<details class="q" data-s="C" data-star id="q-c3"><summary><span class="n">C3</span><span class="t">How does Iceberg give ACID on storage without atomic rename?</span><span class="st">Most asked</span></summary><div class="a">
+<p>All changes go into new immutable files; the only atomic step is the catalog's compare-and-swap of the metadata pointer. Concurrent writers use optimistic concurrency: if the pointer moved, the loser re-validates and retries. Readers get snapshot isolation.</p></div></details>
+
+<details class="q" data-s="C" data-star id="q-c4"><summary><span class="n">C4</span><span class="t">What is hidden partitioning and why is it better than Hive's?</span><span class="st">Most asked</span></summary><div class="a">
+<p>You partition by a transform (<code>days(ts)</code>, <code>bucket(16, id)</code>, <code>truncate</code>) and Iceberg derives the values. Users filter on the real column and still get pruning. In Hive you need a separate <code>dt</code> column, users must remember to filter on it, and wrong values silently land in wrong partitions.</p></div></details>
+
+<details class="q" data-s="C" data-star id="q-c5"><summary><span class="n">C5</span><span class="t">What is partition evolution?</span><span class="st">Most asked</span></summary><div class="a">
+<p><code>ALTER TABLE … ADD / DROP / REPLACE PARTITION FIELD</code>. Only new data uses the new spec; old files keep theirs (each records its <code>spec_id</code>). No rewrite. Queries plan across both.</p>
+<p class="lab">Shown in section 4 of the lab notebook.</p></div></details>
+
+<details class="q" data-s="C" data-star id="q-c6"><summary><span class="n">C6</span><span class="t">Copy-on-write vs merge-on-read?</span><span class="st">Most asked</span></summary><div class="a">
+<p>COW: an update rewrites affected data files. Slower writes, fastest reads; good for read-heavy tables with rare updates. MOR: writes small delete files (position or equality deletes) plus new rows; reads merge them. Fast writes, slower reads until compaction; good for frequent MERGE/CDC. Set per operation with <code>write.update.mode</code>, <code>write.delete.mode</code>, <code>write.merge.mode</code>. MOR needs regular <code>rewrite_data_files</code>.</p></div></details>
+
+<details class="q" data-s="C" data-star id="q-c7"><summary><span class="n">C7</span><span class="t">Time travel: how, and how far back?</span><span class="st">Most asked</span></summary><div class="a">
+<p><code>VERSION AS OF &lt;snapshot_id&gt;</code>, <code>TIMESTAMP AS OF '…'</code>, or a tag/branch name. As far back as snapshots haven't been expired by <code>expire_snapshots</code>. For regulatory points in time, create <b>tags</b> with long retention.</p></div></details>
+
+<details class="q" data-s="C" id="q-c8"><summary><span class="n">C8</span><span class="t">A bad load corrupted a table. What do you do?</span></summary><div class="a">
+<p>Find the last good snapshot in <code>t.snapshots</code> / <code>t.history</code>, then <code>CALL catalog.system.rollback_to_snapshot('db.t', &lt;id&gt;)</code>: instant and metadata-only. Fix the job and re-run the date (idempotent). Or time-travel to the old snapshot to repair specific rows.</p></div></details>
+
+<details class="q" data-s="C" data-star id="q-c9"><summary><span class="n">C9</span><span class="t">What maintenance does Iceberg need?</span><span class="st">Most asked</span></summary><div class="a">
+<p><code>expire_snapshots</code> (bounds metadata and storage), <code>rewrite_data_files</code> (compaction; also applies MOR deletes), <code>rewrite_manifests</code> (faster planning), <code>remove_orphan_files</code> (leftovers from failed writes; use a safe <code>older_than</code> so in-flight writes aren't deleted). Weekly, or daily for hot tables.</p>
+<button class="copy">Copy</button>
+<pre><code>CALL lake.system.expire_snapshots(table => 'silver.txn', older_than => TIMESTAMP '2026-12-14 00:00:00', retain_last => 10);
+CALL lake.system.rewrite_data_files(table => 'silver.txn', strategy => 'binpack');
+CALL lake.system.rewrite_manifests('silver.txn');
+CALL lake.system.remove_orphan_files(table => 'silver.txn', older_than => TIMESTAMP '2026-12-18 00:00:00');</code></pre></div></details>
+
+<details class="q" data-s="C" id="q-c10"><summary><span class="n">C10</span><span class="t">Small files problem in Iceberg?</span></summary><div class="a">
+<p>Streaming and frequent small batches create many small files and MOR delete files. Fix with compaction (<code>rewrite_data_files</code>, binpack or sort), a sensible <code>write.target-file-size-bytes</code>, <code>write.distribution-mode=hash</code> so fewer tasks write each partition, and fewer, larger commits.</p></div></details>
+
+<details class="q" data-s="C" id="q-c11"><summary><span class="n">C11</span><span class="t">Schema evolution: what is safe?</span></summary><div class="a">
+<p>Add, drop, rename and reorder columns; widen types (int → long, float → double, larger decimal precision). Safe because columns are tracked by unique IDs, not names or positions, so a renamed column never reads the wrong data.</p></div></details>
+
+<details class="q" data-s="C" id="q-c12"><summary><span class="n">C12</span><span class="t">Iceberg vs Delta Lake vs Hudi?</span></summary><div class="a">
+<p>Same goal: ACID tables on files. Delta keeps a transaction log in <code>_delta_log</code> and is strongest on Databricks. Hudi is strong for upsert-heavy CDC with record-level indexes. Iceberg is the most engine-neutral, with hidden partitioning, partition evolution, the REST catalog standard and broad vendor support.</p>
+<p class="lab">Say: "I've used Delta on Databricks for a MERGE-based medallion pipeline, so Iceberg's concepts were familiar."</p></div></details>
+
+<details class="q" data-s="C" id="q-c13"><summary><span class="n">C13</span><span class="t">Which catalogs exist and which would you choose?</span></summary><div class="a">
+<p>Hive Metastore (reuse during Hadoop migration), REST catalog (Polaris, Gravitino, Lakekeeper: engine-neutral, credential vending, the modern standard), Nessie (Git-like multi-table branches), JDBC, AWS Glue. For a new platform, REST; for a phased migration, HMS first is pragmatic.</p></div></details>
+
+<details class="q" data-s="C" id="q-c14"><summary><span class="n">C14</span><span class="t">Branches, tags and Write-Audit-Publish?</span></summary><div class="a">
+<p>Tags name a snapshot (e.g. month-end) and survive expiry. Branches are independent lines of snapshots. WAP: write the day's data to a branch (<code>spark.wap.branch</code>), run DQ checks on it, then <code>fast_forward</code> main. Consumers never see unvalidated data.</p>
+<p class="lab">Section 6 of the lab notebook does this end to end.</p></div></details>
+
+<details class="q" data-s="C" id="q-c15"><summary><span class="n">C15</span><span class="t">How does Iceberg make queries fast without listing directories?</span></summary><div class="a">
+<p>Manifests store each file's partition values and column min/max/null counts. Planning reads the small manifests, skips whole manifests by partition range, then skips files by column stats. No expensive LIST calls on object storage.</p></div></details>
+
+<details class="q" data-s="C" id="q-c16"><summary><span class="n">C16</span><span class="t">Two jobs write the same table at once. What happens?</span></summary><div class="a">
+<p>Both write files; the first commit wins; the second sees the pointer moved, checks for conflicts (overlapping partitions for overwrite, same rows for MERGE under serializable isolation), then retries the commit or fails with <code>CommitFailedException</code> / <code>ValidationException</code>. Avoid by design: <code>max_active_runs=1</code>, separate partitions per writer, or isolation-level settings.</p></div></details>
+
+<h3 class="sec" data-sec="D">D. MinIO and object storage</h3>
+
+<details class="q" data-s="D" data-star id="q-d1"><summary><span class="n">D1</span><span class="t">What is MinIO and why use it instead of HDFS?</span><span class="st">Most asked</span></summary><div class="a">
+<p>Self-hosted S3-compatible object storage. It separates storage from compute, uses erasure coding instead of 3x replication, has no NameNode bottleneck, and every modern tool speaks the S3 API. Data stays on-prem for data-residency rules.</p></div></details>
+
+<details class="q" data-s="D" id="q-d2"><summary><span class="n">D2</span><span class="t">Object storage vs file system: what changes for Spark?</span></summary><div class="a">
+<p>No real directories (just prefixes); no atomic rename, so classic rename-based output committers are slow and unsafe (Iceberg avoids renames; otherwise use S3A magic/staging committers); LIST is expensive. Read-after-write is strongly consistent on modern S3 and MinIO.</p></div></details>
+
+<details class="q" data-s="D" data-star id="q-d3"><summary><span class="n">D3</span><span class="t">How does Spark connect to MinIO?</span><span class="st">Most asked</span></summary><div class="a">
+<p>S3A connector for plain files and Iceberg's <code>S3FileIO</code> for table data. Path-style because MinIO usually doesn't use bucket subdomains. Credentials come from env or a secret store, never code.</p>
+<button class="copy">Copy</button>
+<pre><code>spark.hadoop.fs.s3a.endpoint            https://minio.bank.internal:9000
+spark.hadoop.fs.s3a.path.style.access   true
+spark.sql.catalog.lake.io-impl          org.apache.iceberg.aws.s3.S3FileIO
+spark.sql.catalog.lake.s3.endpoint      https://minio.bank.internal:9000
+spark.sql.catalog.lake.s3.path-style-access  true</code></pre></div></details>
+
+<details class="q" data-s="D" id="q-d4"><summary><span class="n">D4</span><span class="t">What is erasure coding?</span></summary><div class="a">
+<p>Data is split into data shards plus parity shards across drives or nodes, e.g. EC 12+4. Any 12 of the 16 shards rebuild the object, so you survive 4 drive failures with 1.33x overhead instead of 3x.</p></div></details>
+
+<details class="q" data-s="D" id="q-d5"><summary><span class="n">D5</span><span class="t">How is MinIO secured in a bank?</span></summary><div class="a">
+<p>TLS; least-privilege users and service accounts with bucket/prefix policies; LDAP/OIDC; server-side encryption with keys in KMS/HSM (KES + Vault); versioning and object lock for WORM retention; audit logs to the SIEM; site replication for DR.</p></div></details>
+
+<details class="q" data-s="D" id="q-d6"><summary><span class="n">D6</span><span class="t">How do you move data from HDFS to MinIO?</span></summary><div class="a">
+<p><code>hadoop distcp</code> with the S3A connector: parallel copy, <code>-update</code> for incremental runs, <code>-m</code> to control parallelism, bandwidth limits so production isn't starved. Then verify counts and checksums. Or rewrite through Spark when transforming at the same time.</p></div></details>
+
+<h3 class="sec" data-sec="E">E. Apache Airflow</h3>
+
+<details class="q" data-s="E" data-star id="q-e1"><summary><span class="n">E1</span><span class="t">Explain Airflow architecture.</span><span class="st">Most asked</span></summary><div class="a">
+<p>The scheduler parses DAG files and creates task instances when dependencies and schedule are met; the executor (Celery or Kubernetes) runs them on workers; the metadata DB stores state; the webserver/API server shows UI and logs. Airflow orchestrates; Spark does the heavy work.</p></div></details>
+
+<details class="q" data-s="E" data-star id="q-e2"><summary><span class="n">E2</span><span class="t">What makes a good production DAG?</span><span class="st">Most asked</span></summary><div class="a">
+<p>Idempotent tasks keyed on the logical date (<code>{{ ds }}</code>); <code>catchup=False</code> with deliberate backfills; retries with backoff; <code>execution_timeout</code>; failure callbacks; sensors in reschedule mode; pools for shared resources; <code>max_active_runs</code> where order matters; no heavy code at DAG top level; secrets in connections or a secrets backend; small XComs only.</p>
+<p class="lab">All of these are in the lab's <code>card_txn_lakehouse_dag.py</code>.</p></div></details>
+
+<details class="q" data-s="E" data-star id="q-e3"><summary><span class="n">E3</span><span class="t">What is idempotency and why does it matter?</span><span class="st">Most asked</span></summary><div class="a">
+<p>Running a task twice for the same date gives the same result. Airflow retries and people re-run, so every write must be an overwrite-partition or a MERGE, never a blind append.</p>
+<p class="lab">In the lab, re-running a day left silver unchanged: the last snapshot added 0 rows.</p></div></details>
+
+<details class="q" data-s="E" id="q-e4"><summary><span class="n">E4</span><span class="t">Logical date vs actual run time?</span></summary><div class="a">
+<p>The logical date is the start of the data interval the run covers. The daily run for 2026-12-20 actually starts after that interval ends (02:00 on 2026-12-21 in my DAG). Use <code>{{ ds }}</code> / <code>{{ data_interval_start }}</code> in jobs, never <code>now()</code>.</p></div></details>
+
+<details class="q" data-s="E" id="q-e5"><summary><span class="n">E5</span><span class="t">Catchup vs backfill?</span></summary><div class="a">
+<p>Catchup: the scheduler automatically creates runs for all missed intervals since <code>start_date</code>. Backfill: you explicitly run a date range (CLI, or the backfill UI in Airflow 3). Usually <code>catchup=False</code> and backfill deliberately.</p></div></details>
+
+<details class="q" data-s="E" id="q-e6"><summary><span class="n">E6</span><span class="t">Sensor modes?</span></summary><div class="a">
+<p><code>poke</code> holds a worker slot while waiting; <code>reschedule</code> releases it between checks. Deferrable operators (triggerer process) are lighter still. Always set a timeout.</p></div></details>
+
+<details class="q" data-s="E" id="q-e7"><summary><span class="n">E7</span><span class="t">How do tasks share data?</span></summary><div class="a">
+<p>They share <b>references</b> through XCom (a path, a row count, a snapshot id), never the data itself. Data moves through storage, i.e. Iceberg tables.</p></div></details>
+
+<details class="q" data-s="E" id="q-e8"><summary><span class="n">E8</span><span class="t">How do you trigger DAG B when DAG A updates a table?</span></summary><div class="a">
+<p>Data-aware scheduling: A's task declares <code>outlets=[Dataset("lake.silver.card_transactions")]</code> (an <code>Asset</code> in Airflow 3) and B has <code>schedule=[Dataset(...)]</code>. Or use <code>ExternalTaskSensor</code> / <code>TriggerDagRunOperator</code>.</p></div></details>
+
+<details class="q" data-s="E" id="q-e9"><summary><span class="n">E9</span><span class="t">How would you run Spark from Airflow?</span></summary><div class="a">
+<p><code>SparkSubmitOperator</code> (spark-submit to YARN or K8s), <code>SparkKubernetesOperator</code> (Spark Operator CRD), or <code>KubernetesPodOperator</code> running a container with spark-submit. Pass the logical date as an argument.</p></div></details>
+
+<details class="q" data-s="E" id="q-e10"><summary><span class="n">E10</span><span class="t">A task failed at 3 AM. Walk me through it.</span></summary><div class="a">
+<p>Alert arrives with DAG, task, date and log link → read the task log and Spark driver log/UI → classify: infra (retry or clear), data (bad source file: quarantine, contact the source team) or code (hotfix through CI) → re-run by clearing the task, which is safe because it's idempotent → downstream continues → short incident note.</p></div></details>
+
+<details class="q" data-s="E" id="q-e11"><summary><span class="n">E11</span><span class="t">Airflow 2 vs 3?</span></summary><div class="a">
+<p>Airflow 3 (April 2025): Task SDK (<code>airflow.sdk</code>), tasks talk to an API server instead of the metadata DB, DAG versioning, Assets replace Datasets, a new React UI, scheduler-managed backfills. Many enterprises are still migrating from 2.x.</p></div></details>
+
+<h3 class="sec" data-sec="F">F. Protegrity and data security</h3>
+
+<details class="q" data-s="F" data-star id="q-f1"><summary><span class="n">F1</span><span class="t">Tokenization vs encryption?</span><span class="st">Most asked</span></summary><div class="a">
+<p>Tokenization replaces a value with a same-format surrogate; only the protection service, under policy, can reverse it. Encryption is reversible with a key and changes format and length. Tokens keep schemas, validations and joins working; encrypted values usually don't.</p></div></details>
+
+<details class="q" data-s="F" data-star id="q-f2"><summary><span class="n">F2</span><span class="t">Explain how Protegrity works.</span><span class="st">Most asked</span></summary><div class="a">
+<p>The security team defines <b>data elements</b> (e.g. <code>DE_PAN</code>: tokenize card numbers, keep last 4) and <b>policies</b> (which roles may protect or unprotect each element) in the <b>ESA</b>. Policies are pushed to <b>protectors</b> where data is processed (Big Data Protector for Spark/Hive, Application Protector SDKs). Jobs call protect/unprotect with a data element name; the protector checks the caller's role, and every operation is audited. Tokenization is vaultless, using static token tables, so it's fast and scales.</p></div></details>
+
+<details class="q" data-s="F" data-star id="q-f3"><summary><span class="n">F3</span><span class="t">How would you integrate Protegrity with PySpark?</span><span class="st">Most asked</span></summary><div class="a">
+<p>Wrap the protector in a <b>pandas UDF</b> so each Arrow batch is protected in one bulk call; keep the column → data element mapping in config reviewed by InfoSec; let NULLs pass through; tokenize at ingestion so no clear PII lands in the lake; give the Spark service account protect rights only.</p>
+<p class="lab">The lab's <code>common/protection.py</code> does this with a mock of the same shape. Be honest that the real SDK wasn't available to you.</p></div></details>
+
+<details class="q" data-s="F" id="q-f4"><summary><span class="n">F4</span><span class="t">Why must tokens be deterministic?</span></summary><div class="a">
+<p>So the same card number always maps to the same token in every table: joins, group-bys and distinct counts still work on tokenized data.</p>
+<p class="lab">Lab notebook section 8 joins two tables on tokenized card numbers.</p></div></details>
+
+<details class="q" data-s="F" id="q-f5"><summary><span class="n">F5</span><span class="t">Who can see clear text?</span></summary><div class="a">
+<p>Only roles the policy lets <code>unprotect</code> (e.g. fraud investigations), only through the protector, and every call is audited. Others get NULL, a mask or the token, depending on policy. Analysts work on tokens.</p></div></details>
+
+<details class="q" data-s="F" id="q-f6"><summary><span class="n">F6</span><span class="t">Tokenization vs masking vs hashing?</span></summary><div class="a">
+<p>Masking hides at display time (<code>XXXX-1234</code>) and is often irreversible. Hashing is one-way; a salted hash can't be joined across systems unless they share the salt, and small domains like phone numbers can be brute-forced. Tokenization is reversible under policy and keeps the format.</p></div></details>
+
+<details class="q" data-s="F" id="q-f7"><summary><span class="n">F7</span><span class="t">What other controls does a bank data platform need?</span></summary><div class="a">
+<p>Encryption at rest (MinIO SSE + KMS) and in transit (TLS); least-privilege access on buckets and catalog; PII classification; retention and right-to-erasure handling; audit logs to the SIEM; masked or synthetic data in lower environments; regulations such as GDPR, Singapore's PDPA, MAS TRM and BCBS 239 for risk-data lineage.</p></div></details>
+
+<details class="q" data-s="F" id="q-f8"><summary><span class="n">F8</span><span class="t">A customer asks to be forgotten (GDPR). How on Iceberg?</span></summary><div class="a">
+<p><code>DELETE FROM t WHERE customer_id = …</code> makes a new snapshot, but old snapshots still reference the old files. So also expire snapshots past the deletion (respecting legal retention), compact away MOR delete files, and remove orphan files. Tokenization helps: removing the token mapping where applicable, or crypto-shredding.</p></div></details>
+
+<h3 class="sec" data-sec="G">G. Scenarios and design</h3>
+
+<details class="q" data-s="G" data-star id="q-g1"><summary><span class="n">G1</span><span class="t">Design the daily card-transactions pipeline on this platform.</span><span class="st">Most asked</span></summary><div class="a">
+<p>Extract lands in a MinIO landing bucket with a <code>_SUCCESS</code> marker → Airflow sensor → Spark ingest to Bronze Iceberg (tokenize PII, audit columns, overwrite the day's partition) → Silver (DQ rules with rejects table, dedupe, MERGE by txn_id with late-correction handling) → Gold aggregates (recompute a lookback window) → reconciliation gate → publish. Weekly maintenance DAG. This is exactly the lab; see the 4-minute script below.</p></div></details>
+
+<details class="q" data-s="G" id="q-g2"><summary><span class="n">G2</span><span class="t">A daily job went from 1 hour to 4. How do you investigate?</span></summary><div class="a">
+<p>Compare the Spark UI of a good and a bad run: input growth? a skewed stage? more files to plan (small files, too many snapshots: check <code>.files</code> and <code>.snapshots</code>, run maintenance)? MERGE scanning the whole target (add a partition predicate)? executor loss or spill? cluster contention? Fix the cause, then add a duration alert.</p></div></details>
+
+<details class="q" data-s="G" id="q-g3"><summary><span class="n">G3</span><span class="t">A transaction from 3 days ago arrives today.</span></summary><div class="a">
+<p>MERGE matches by key, not load date. Silver is partitioned by event time, so it lands in the right partition. Gold recomputes a lookback window, or the specific dates touched by the batch.</p>
+<p class="lab">The lab's sample data includes a late correction of the previous day's transaction.</p></div></details>
+
+<details class="q" data-s="G" id="q-g4"><summary><span class="n">G4</span><span class="t">How would you handle CDC from a core banking database?</span></summary><div class="a">
+<p>Debezium/Kafka or the source's CDC extract → Bronze appends change events with operation and sequence number → Silver MERGE applies the latest change per key in sequence order (<code>WHEN MATCHED AND op = 'D' THEN DELETE</code>) → merge-on-read with frequent compaction.</p></div></details>
+
+<details class="q" data-s="G" id="q-g5"><summary><span class="n">G5</span><span class="t">How do you test Spark code?</span></summary><div class="a">
+<p>Unit tests with pytest and a local SparkSession on small DataFrames (transformations as pure functions); integration tests against a local Iceberg catalog (the lab's <code>LAKE_MODE=local</code>); DAG import tests with <code>DagBag</code>; reconciliation as a data test in every run; all in CI.</p></div></details>
+
+<details class="q" data-s="G" id="q-g6"><summary><span class="n">G6</span><span class="t">How do you deploy?</span></summary><div class="a">
+<p>Git → PR review → CI (lint, unit tests, DAG import test, build the Spark image / job zip) → DEV → SIT → UAT → PROD with approvals (change management / CAB in banks). Per-environment config; secrets from Vault.</p></div></details>
+
+<h3 class="sec" data-sec="H">H. Behavioural (prepare your own STAR stories)</h3>
+
+<details class="q" data-s="H" id="q-h1"><summary><span class="n">H1</span><span class="t">Tell me about a data pipeline you built.</span></summary><div class="a">
+<p>Use the Bangalore weather project: a Databricks medallion pipeline with append-only Bronze raw data, Silver incremental MERGE with no duplicates, Gold tables for a dashboard, scheduled every 15 minutes. STAR: Situation, Task, Action, Result, 1–2 minutes.</p></div></details>
+
+<details class="q" data-s="H" id="q-h2"><summary><span class="n">H2</span><span class="t">A time a job failed in production, or you debugged something hard.</span></summary><div class="a">
+<p>Pick a real one. Structure: what broke, how you found the cause (logs, Spark UI, data checks), the fix, and what you changed so it couldn't recur (alert, test, idempotency).</p></div></details>
+
+<details class="q" data-s="H" id="q-h3"><summary><span class="n">H3</span><span class="t">How do you learn a new technology quickly?</span></summary><div class="a">
+<p>Built the lab: MinIO + Iceberg REST + Spark + Airflow locally, hit real problems and solved them: shipping code to executors with <code>--py-files</code>, a catalog/client version mismatch fixed by pinning versions, adding <code>hadoop-aws</code> for orphan cleanup, and building MinIO from source when its images disappeared.</p></div></details>
+
+<details class="q" data-s="H" id="q-h4"><summary><span class="n">H4</span><span class="t">A disagreement with a teammate or client.</span></summary><div class="a">
+<p>Show you listened, used data to decide, and kept the relationship. End with the outcome and what you'd do the same way again.</p></div></details>
+
+<details class="q" data-s="H" id="q-h5"><summary><span class="n">H5</span><span class="t">Why Tech Mahindra, why this project? And what do you ask them?</span></summary><div class="a">
+<p>Tie it to wanting large-scale migration experience in regulated banking on open-source tools. Questions to ask: Which Iceberg catalog do you use? Spark on Kubernetes or still YARN? Which query engine for analysts? Is tokenization at ingestion or in Silver? Big-bang or table-by-table cutover? How is reconciliation signed off?</p></div></details>
+
+<p class="empty" id="qempty" hidden>No questions match. Clear the search or pick another topic.</p>
+</div>
+</div></section>
+
+<section class="band fc" id="drill"><div class="wrap">
+<h2>Flashcard drill</h2>
+<p class="lede">Uses the topic you picked above. Say your answer out loud, then reveal. "Got it" ticks the question in the list too.</p>
+<div class="card" id="card" aria-live="polite">
+<div class="meta" id="cmeta">Card 1</div>
+<div class="qq" id="cq">Loading…</div>
+<div class="ans" id="ca" hidden></div>
+</div>
+<div class="fcb">
+<button class="btn solid" id="reveal">Show answer</button>
+<button class="btn" id="gotit">Got it</button>
+<button class="btn" id="again">Not yet, next</button>
+<button class="btn" id="shuffle">Shuffle</button>
+</div>
+</div></section>
+
+<section class="band" id="walkthrough"><div class="wrap">
+<h2>"Walk me through your pipeline" in 4 minutes</h2>
+<p class="lede">Learn the flow, not the words. Professionally you built medallion pipelines on Databricks with Delta and MERGE; to prepare, you built the same pattern on this open-source stack and ran it end to end. That is strong and true.</p>
+<div class="timebar" aria-hidden="true" id="timebar"></div>
+<p class="small muted">Bar shows how long to spend on each part, out of about 4 minutes.</p>
+<div class="steps" id="steps">
+<div class="step" data-sec="20"><div class="tm"><b>Context</b>20 s</div><p>"Card transactions arrive daily as extracts from the source system, in the old world into HDFS and Hive. The target is an Iceberg lakehouse on MinIO, orchestrated by Airflow, with PII tokenized."</p></div>
+<div class="step" data-sec="30"><div class="tm"><b>Orchestration</b>30 s</div><p>"One Airflow DAG run per business date. An S3 sensor in reschedule mode waits for the <code>_SUCCESS</code> marker in the MinIO landing bucket. Every Spark task gets <code>{{ ds }}</code> as <code>--run-date</code>, so retries and backfills process exactly that day. Retries with backoff, timeouts, failure alerts, a pool to protect the cluster, and <code>max_active_runs=1</code> because MERGE order matters."</p></div>
+<div class="step" data-sec="30"><div class="tm"><b>Bronze</b>30 s</div><p>"The ingest job tokenizes PII at the door (card number, name, phone, email) through a pandas UDF wrapping the protector, so clear text never lands in the lake. It adds audit columns and writes with <code>overwritePartitions()</code> on the load-date partition, so re-running a day replaces it instead of duplicating it."</p></div>
+<div class="step" data-sec="60"><div class="tm"><b>Silver</b>60 s</div><p>"Data-quality rules send failing rows to a rejects table with the reason; we never silently drop data. We dedupe with <code>row_number()</code> over <code>txn_id</code> ordered by <code>updated_at</code> desc, then <code>MERGE INTO</code> silver: insert new keys, update only if the incoming version is newer. That handles late corrections, and re-running is a no-op. The table uses hidden partitioning on <code>days(txn_ts)</code> and merge-on-read, and the MERGE condition includes a <code>txn_ts</code> range so Iceberg prunes partitions."</p></div>
+<div class="step" data-sec="20"><div class="tm"><b>Gold</b>20 s</div><p>"Gold builds daily spend per customer and merchant category. Deterministic tokens mean grouping by tokenized customer works. It recomputes the run date plus a lookback day and overwrites just those partitions."</p></div>
+<div class="step" data-sec="40"><div class="tm"><b>Reconcile</b>40 s</div><p>"Before publishing, reconciliation compares source and target: row counts, sum of amounts, every valid key present in silver, no duplicates, and valid plus rejected equals total. Results go to an audit table as sign-off evidence, and any failure fails the task with no retries, so downstream stops and on-call is alerted."</p></div>
+<div class="step" data-sec="30"><div class="tm"><b>Operations</b>30 s</div><p>"A weekly DAG runs Iceberg maintenance: <code>rewrite_data_files</code>, <code>rewrite_manifests</code>, <code>expire_snapshots</code> and <code>remove_orphan_files</code>. For incidents, time travel and <code>rollback_to_snapshot</code> undo a bad load in seconds; month-end snapshots get tags for audit."</p></div>
+<div class="step" data-sec="10"><div class="tm"><b>Close</b>10 s</div><p>"So: idempotent, auditable, PII-safe by design, and every layer on open standards."</p></div>
+</div>
+
+<div class="map">
+<h3>Connect it to what you already built</h3>
+<table class="stack"><thead><tr><th>Weather project on Databricks</th><th>This platform</th></tr></thead><tbody>
+<tr><td>Delta Lake tables</td><td>Iceberg tables</td></tr>
+<tr><td>Unity Catalog</td><td>Iceberg REST catalog / Hive Metastore</td></tr>
+<tr><td>Databricks-managed storage</td><td>MinIO buckets</td></tr>
+<tr><td>Lakeflow Job every 15 minutes</td><td>Airflow DAG</td></tr>
+<tr><td>Incremental MERGE into silver</td><td>Same MERGE pattern on Iceberg</td></tr>
+<tr><td>Gold tables for the dashboard</td><td>Gold aggregates for BI / Trino</td></tr>
+</tbody></table>
+</div>
+</div></section>
+
+<section class="band inv" id="plan"><div class="wrap">
+<h2>10-day plan, about 2 hours a day</h2>
+<p class="lede">Tick days off as you go; ticks stay in this browser. The lab is in <code>interview-prep/lab</code> in your repo.</p>
+<div class="plan" id="days">
+<label class="day"><input type="checkbox" id="day1"><b>Day 1</b><span>Why migrate + PySpark basics.</span><span class="muted">Draw driver, executors, stages from memory.</span></label>
+<label class="day"><input type="checkbox" id="day2"><b>Day 2</b><span>PySpark questions B1–B18.</span><span class="muted">Type out B12–B16 without looking.</span></label>
+<label class="day"><input type="checkbox" id="day3"><b>Day 3</b><span>Iceberg concepts.</span><span class="muted">Draw the metadata tree; start the lab with Docker.</span></label>
+<label class="day"><input type="checkbox" id="day4"><b>Day 4</b><span>Iceberg questions C1–C16.</span><span class="muted">Run the lab notebook; browse files in the MinIO console.</span></label>
+<label class="day"><input type="checkbox" id="day5"><b>Day 5</b><span>MinIO + questions D1–D6.</span><span class="muted">Run the pipeline; read bronze and silver jobs line by line.</span></label>
+<label class="day"><input type="checkbox" id="day6"><b>Day 6</b><span>Airflow + questions E1–E11.</span><span class="muted">Read the DAG; explain each default_args entry aloud.</span></label>
+<label class="day"><input type="checkbox" id="day7"><b>Day 7</b><span>Protegrity + questions F1–F8.</span><span class="muted">Explain why pandas UDF and deterministic tokens.</span></label>
+<label class="day"><input type="checkbox" id="day8"><b>Day 8</b><span>Migration A1–A7 + scenarios G1–G6.</span><span class="muted">Do the "things to try" in the lab README.</span></label>
+<label class="day"><input type="checkbox" id="day9"><b>Day 9</b><span>The 4-minute walkthrough.</span><span class="muted">Record yourself; fix weak spots.</span></label>
+<label class="day"><input type="checkbox" id="day10"><b>Day 10</b><span>Behavioural H1–H5.</span><span class="muted">Mock interview with the flashcards.</span></label>
+</div>
+</div></section>
+
+<section class="band" id="top10"><div class="wrap">
+<h2>Ten things to have at your fingertips</h2>
+<ol class="top10">
+<li><b>Why migrate:</b> storage/compute separation, 3x replication cost, no ACID on Hive, end-of-life CDH/HDP and licensing, open standards.</li>
+<li><b>Iceberg commit:</b> new files → new metadata.json → atomic swap of the catalog pointer. No renames.</li>
+<li><b>Hidden partitioning</b> with <code>days(ts)</code>, and <b>partition evolution</b> without rewrites.</li>
+<li><b>COW vs MOR</b>, and why MOR needs compaction.</li>
+<li><b>Maintenance:</b> expire_snapshots, rewrite_data_files, rewrite_manifests, remove_orphan_files.</li>
+<li><b>Time travel, rollback, tags</b> for audit and incident recovery.</li>
+<li><b>Idempotency</b> in Airflow: <code>{{ ds }}</code>, partition overwrite or MERGE, never blind append.</li>
+<li><b>Shuffle, skew, broadcast, AQE:</b> the core of Spark tuning.</li>
+<li><b>Tokenization vs encryption vs masking;</b> deterministic tokens keep joins; tokenize at ingestion; batch calls in a pandas UDF.</li>
+<li><b>Reconciliation</b> (counts, sums, keys, nothing lost) as the gate for migration sign-off.</li>
+</ol>
+<p style="margin-top:22px"><b>On honesty:</b> "I haven't used Protegrity in production, but here's exactly how the integration works and how I'd build it" beats an overclaim that falls apart on the second question.</p>
+<footer style="margin-top:28px">Study notes from the interview-prep folder in the bangalore-weather-databricks repository. Version and release details reflect late 2026; check the bank's actual stack in the interview.</footer>
+</div></section>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+};
+
+/* platform stages */
+const stops = $$('.stop'), panels = $$('#readout > div');
+function pick(k, focus) {
+  stops.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+  panels.forEach(p => p.hidden = p.dataset.k !== k);
+  if (focus) stops.find(b => b.dataset.k === k)?.focus();
+}
+stops.forEach((b, i) => {
+  b.addEventListener('click', () => pick(b.dataset.k));
+  b.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const n = stops[(i + d + stops.length) % stops.length];
+    pick(n.dataset.k, true); n.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  });
+});
+
+/* questions */
+const qs = $$('details.q');
+const known = new Set(store.get('lh-known', []));
+qs.forEach(q => {
+  const box = document.createElement('label');
+  box.className = 'got';
+  box.innerHTML = '<input type="checkbox"> Got it';
+  const cb = box.querySelector('input');
+  cb.id = 'got-' + q.id;
+  cb.checked = known.has(q.id);
+  cb.addEventListener('change', () => setKnown(q.id, cb.checked));
+  q.querySelector('.a').append(box);
+  q.classList.toggle('known', known.has(q.id));
+});
+function setKnown(id, on) {
+  on ? known.add(id) : known.delete(id);
+  store.set('lh-known', [...known]);
+  const q = document.getElementById(id);
+  q.classList.toggle('known', on);
+  const cb = document.getElementById('got-' + id); if (cb) cb.checked = on;
+  progress();
+}
+function progress() {
+  const n = qs.filter(q => known.has(q.id)).length;
+  $('#progtxt').textContent = n + ' of ' + qs.length + ' got';
+  $('#progbar').style.width = (100 * n / qs.length) + '%';
+}
+
+let filter = store.get('lh-filter', 'all');
+function matches(q) {
+  const term = $('#qsearch').value.trim().toLowerCase();
+  if (term && !q.textContent.toLowerCase().includes(term)) return false;
+  if (filter === 'star') return q.hasAttribute('data-star');
+  if (filter === 'todo') return !known.has(q.id);
+  return filter === 'all' || q.dataset.s === filter;
+}
+function apply() {
+  let shown = 0;
+  qs.forEach(q => { const m = matches(q); q.hidden = !m; if (m) shown++; });
+  $$('h3.sec').forEach(h => h.hidden = !qs.some(q => q.dataset.s === h.dataset.sec && !q.hidden));
+  $('#qempty').hidden = shown > 0;
+  $$('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.f === filter)));
+  deck = qs.filter(matches);
+  if (!deck.length) deck = qs.slice();
+  pos = 0; order = deck.map((_, i) => i); show();
+}
+$$('.chip').forEach(c => c.addEventListener('click', () => { filter = c.dataset.f; store.set('lh-filter', filter); apply(); }));
+$('#qsearch').addEventListener('input', apply);
+
+/* copy buttons */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.copy'); if (!b) return;
+  e.preventDefault();
+  const code = b.parentElement.querySelector('pre')?.innerText || '';
+  try { await navigator.clipboard.writeText(code); b.textContent = 'Copied'; }
+  catch { b.textContent = 'Select and copy'; }
+  setTimeout(() => b.textContent = 'Copy', 1500);
+});
+
+/* flashcards */
+let deck = [], order = [], pos = 0;
+function show() {
+  const q = deck[order[pos]]; if (!q) return;
+  $('#cmeta').textContent = 'Card ' + (pos + 1) + ' of ' + deck.length + ' · ' + q.querySelector('.n').textContent + (known.has(q.id) ? ' · got it' : '');
+  $('#cq').innerHTML = q.querySelector('.t').innerHTML;
+  const a = q.querySelector('.a').cloneNode(true);
+  a.querySelectorAll('.got,.copy').forEach(x => x.remove());
+  $('#ca').innerHTML = a.innerHTML;
+  $('#ca').hidden = true;
+  $('#reveal').textContent = 'Show answer';
+}
+function next() { pos = (pos + 1) % deck.length; show(); }
+$('#reveal').addEventListener('click', () => {
+  const h = !$('#ca').hidden; $('#ca').hidden = h;
+  $('#reveal').textContent = h ? 'Show answer' : 'Hide answer';
+});
+$('#gotit').addEventListener('click', () => { setKnown(deck[order[pos]].id, true); next(); });
+$('#again').addEventListener('click', next);
+$('#shuffle').addEventListener('click', () => {
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  pos = 0; show();
+});
+
+/* walkthrough time bar */
+const steps = $$('.step'), total = steps.reduce((s, x) => s + +x.dataset.sec, 0);
+const shades = ['#0b0b0c', '#ff4f00', '#55585e', '#ff4f00', '#0b0b0c', '#c23c00', '#55585e', '#0b0b0c'];
+$('#timebar').innerHTML = steps.map((s, i) => '<i style="width:' + (100 * s.dataset.sec / total) + '%;background:' + shades[i % shades.length] + '"></i>').join('');
+
+/* plan */
+const done = store.get('lh-days', {});
+$$('#days input').forEach(cb => {
+  cb.checked = !!done[cb.id];
+  cb.closest('.day').classList.toggle('done', cb.checked);
+  cb.addEventListener('change', () => {
+    done[cb.id] = cb.checked; store.set('lh-days', done);
+    cb.closest('.day').classList.toggle('done', cb.checked);
+  });
+});
+
+/* export: all questions with answers and ticks */
+addEventListener('claude:export', e => e.detail.setRows('#qlist', qs.map(q => ({
+  Number: q.querySelector('.n').textContent,
+  Topic: q.dataset.s,
+  Question: q.querySelector('.t').textContent,
+  Answer: [...q.querySelector('.a').querySelectorAll('p,pre')].map(x => x.textContent).join('\n'),
+  'Most asked': q.hasAttribute('data-star') ? 'yes' : '',
+  'Got it': known.has(q.id) ? 'yes' : ''
+}))));
+
+progress();
+apply();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

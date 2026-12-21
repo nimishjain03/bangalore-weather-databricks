@@ -10,6 +10,7 @@ Apache Iceberg, Apache Airflow and Protegrity**.
 | [`01_tools_explained.md`](01_tools_explained.md) | Learn each tool from zero: what it is, how it works inside, diagrams, the bank angle |
 | [`02_interview_questions.md`](02_interview_questions.md) | ~70 questions with spoken-style model answers: migration, PySpark (with code), Iceberg, MinIO, Airflow, Protegrity, scenarios, behavioural |
 | [`03_explain_your_project.md`](03_explain_your_project.md) | A 4-minute "walk me through your pipeline" script, and lab → production mapping |
+| [`study_page.html`](study_page.html) | Phone-friendly study page: tappable platform diagram, all questions with search and "got it" tracking, flashcards, 10-day checklist |
 | [`lab/`](lab/README.md) | Runnable mini platform (MinIO + Iceberg REST + Spark + Jupyter in Docker), production-style PySpark jobs, Airflow DAG, Iceberg feature notebook. Tested end to end. |
 
 ## 10-day plan (about 2 hours a day)
